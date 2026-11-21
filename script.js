@@ -97,7 +97,7 @@ if (detailBlocks.length) {
 }
 
 
-// AOPG contact form: submit asynchronously to Formspree without navigating away.
+// AOPG contact form: submit asynchronously to Web3Forms without navigating away.
 const aopgContactForm = document.querySelector('.contact-form');
 if (aopgContactForm) {
   const status = aopgContactForm.querySelector('.form-status');
@@ -116,15 +116,12 @@ if (aopgContactForm) {
         body: new FormData(aopgContactForm),
         headers: { Accept: 'application/json' }
       });
-      if (!response.ok) {
-        let detail = '';
-        try {
-          const data = await response.json();
-          if (Array.isArray(data.errors)) detail = data.errors.map(e => e.message).filter(Boolean).join(' ');
-        } catch (_) {}
+      // Web3Forms reports submission status in the JSON `success` property.
+      const data = await response.json();
+      if (!response.ok || data.success !== true) {
         throw new Error(response.status === 429
           ? 'Too many attempts. Please wait a few minutes and try again.'
-          : detail || 'We could not send your message. Please try again.');
+          : data.message || 'We could not send your message. Please try again.');
       }
       aopgContactForm.reset();
       status.classList.add('is-success');
